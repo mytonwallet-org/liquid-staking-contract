@@ -1,0 +1,31 @@
+#!/usr/bin/env node
+// Stand-in for the aws CLI in tests: a local Ed25519 key answering the two KMS calls the adapter makes. It never reaches AWS.
+const crypto = require('crypto');
+
+const args = process.argv.slice(2);
+if (args[0] === 'echo-args') {
+  console.log(JSON.stringify(args));
+  process.exit(0);
+}
+const value = (name) => args[args.indexOf(name) + 1];
+const fail = (text) => {
+  console.error(text);
+  process.exit(254);
+};
+
+if (value('--key-id') === 'alias/denied') fail('An error occurred (AccessDeniedException) when calling the operation: not authorized');
+if (value('--output') !== 'json') fail('this stand-in answers only with --output json');
+const pkcs8 = Buffer.concat([Buffer.from('302e020100300506032b657004220420', 'hex'), Buffer.alloc(32, 77)]);
+const key = crypto.createPrivateKey({ key: pkcs8, format: 'der', type: 'pkcs8' });
+if (args[1] === 'get-public-key') {
+  console.log(JSON.stringify({
+    KeySpec: 'ECC_NIST_EDWARDS25519',
+    SigningAlgorithms: ['ED25519_PH_SHA_512', 'ED25519_SHA_512'],
+    PublicKey: crypto.createPublicKey(key).export({ format: 'der', type: 'spki' }).toString('base64'),
+  }));
+} else if (args[1] === 'sign' && value('--message-type') === 'RAW' && value('--signing-algorithm') === 'ED25519_SHA_512') {
+  const signature = crypto.sign(null, Buffer.from(value('--message'), 'base64'), key);
+  console.log(JSON.stringify({ SigningAlgorithm: 'ED25519_SHA_512', Signature: signature.toString('base64') }));
+} else {
+  fail('An error occurred (ValidationException) when calling the operation');
+}

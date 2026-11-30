@@ -1,0 +1,10 @@
+{
+  "format": "multisig-v1-signature/1",
+  "multisig": "EQDbsFaxyZERqMVfeS4BI1ElUynogUXM62-AquTbh71CMP2C",
+  "walletId": 0,
+  "queryId": "7718185079930880002",
+  "orderHash": "6dade2391c45ef706238f3ec31bf38993937401f6904681447bbf6cb8ce7582d",
+  "signedHash": "e111c0d2ee3f41148a4cd90c054a7bcdae4c3bbebe8613aa959942cf57635e39",
+  "ownerId": 3,
+  "signature": "1f8d4e3e79d62c10d46927fd1d12b52ba9abe7fa78b5acfdab4490c26d7f06e4ee88d0137857e640efa9f3ff74b705399cb90d170485f5e9362a72a68381e800"
+}

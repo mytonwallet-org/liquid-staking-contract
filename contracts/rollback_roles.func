@@ -1,0 +1,37 @@
+#include "stdlib.func";
+
+() recv_internal() impure { }
+
+;; Runs inside the pool through sudo::upgrade, so it may call nothing from the pool's own dictionary.
+;; governor_update_after stays as it is: a rollback sent by mistake before the switch then changes nothing.
+() restore_roles(slice p) impure method_id(7777) {
+    slice governor = p~load_msg_addr();
+    slice halter = p~load_msg_addr();
+    slice approver = p~load_msg_addr();
+    p.end_parse();
+
+    slice ds = get_data().begin_parse();
+    cell minters = ds~load_ref();
+    cell round_data = ds~load_ref();
+    slice roles = ds~load_ref().begin_parse();
+
+    slice sudoer = roles~load_msg_addr();
+    int sudoer_set_at = roles~load_uint(48);
+    roles~load_msg_addr();
+    int governor_update_after = roles~load_uint(48);
+    slice interest_manager = roles~load_msg_addr();
+
+    set_data(begin_cell()
+        .store_ref(minters)
+        .store_ref(round_data)
+        .store_ref(begin_cell()
+            .store_slice(sudoer)
+            .store_uint(sudoer_set_at, 48)
+            .store_slice(governor)
+            .store_uint(governor_update_after, 48)
+            .store_slice(interest_manager)
+            .store_ref(begin_cell().store_slice(halter).store_slice(approver).end_cell())
+        .end_cell())
+        .store_slice(ds)
+    .end_cell());
+}
